@@ -5,7 +5,7 @@
 **Live demo:** https://repolens.18.190.128.162.sslip.io  
 **Source code:** https://github.com/ibikhaliq/github-repo-assistant
 
-> **Deployment status:** Hosted on an AWS EC2 instance behind a Caddy HTTPS reverse proxy. The live site, TLS certificate, backend health endpoint, and OpenAI authentication have been verified. End-to-end indexing and Q&A should be tested before treating the demo as production-ready. The demo URL uses the instance's public IP and can change if that IP changes.
+> **Deployment status:** Hosted on AWS EC2 behind a Dockerized Caddy HTTPS reverse proxy. The demo is password-protected; access credentials are available upon request. HTTPS and authenticated and unauthenticated health checks have been verified. End-to-end indexing and Q&A remain under testing. The demo URL uses the instance's public IP and may change.
 
 ## Features
 
@@ -24,7 +24,7 @@
 Browser
    |
    v
-Caddy (HTTPS, AWS EC2)
+Caddy (HTTPS + HTTP Basic Authentication, AWS EC2)
    |
    v
 FastAPI + Jinja2 frontend
@@ -87,6 +87,23 @@ Open http://127.0.0.1:8000.
 
 **Security:** Never commit `.env` or API keys. The checked-in `docker-compose.yml` is a local-development configuration; it publishes development ports. Do **not** run it unchanged on a public host. The EC2 deployment uses private service bindings and a separate Caddy configuration.
 
+## Security and production readiness
+
+RepoLens is deployed on AWS EC2 using Docker Compose and Caddy as an HTTPS reverse proxy.
+
+The hosted demo uses HTTP Basic Authentication to restrict access. Unauthenticated requests to the demo's health endpoint return `401 Unauthorized`, and authenticated requests return `200 OK` (verified December 16, 2026). Backend services such as Redis and Ollama communicate through private Docker networking rather than publicly exposed ports.
+
+The project is under active development, with ongoing improvements focused on:
+
+- Application security and input validation.
+- API reliability and resource management.
+- Background job performance and scalability.
+- Automated testing and deployment robustness.
+
+RepoLens is currently intended as a controlled demonstration and portfolio project rather than a production-scale service.
+
+**Deployment note:** The live EC2 Caddy configuration includes authentication settings not present in the public example Caddyfile. Do not overwrite the live configuration with the public example without preserving access controls. Never commit credentials or password hashes.
+
 ## Continuous integration / image publishing
 
 On pull requests, GitHub Actions installs dependencies, compiles Python files, runs pytest, and builds the Docker image.
@@ -105,8 +122,8 @@ ECR image publishing and EC2 application deployment are **separate steps** in th
 
 ## Current limitations and planned work
 
-- End-to-end public demo testing and safeguards against excessive paid API usage.
-- Move deployment-specific Caddy and Compose settings into a reviewed, sanitized configuration.
+- Complete end-to-end public demo testing and continue security and resource-management improvements.
+- Maintain a sanitized, deployment-ready example configuration without publishing live credentials.
 - Stabilize the demo hostname (e.g. Elastic IP and custom domain).
 - Add durable cloud storage and job metadata before scaling API and worker pods independently.
 - Expand integration tests, monitoring, and production authentication / rate limits.

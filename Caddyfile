@@ -1,0 +1,3 @@
+repolens.18.190.128.162.sslip.io {
+    reverse_proxy 127.0.0.1:8000
+}

@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+        - name: worker
+          image: github-repo-assistant:local
+          imagePullPolicy: IfNotPresent
+          command: ["rq"]
+          args: ["worker", "indexing"]
+          env:
+            - name: REDIS_URL
+              value: redis://redis:6379/0
+            - name: OLLAMA_BASE_URL
+              value: http://ollama:11434/v1
+            - name: OPENAI_API_KEY
+              value: test-key
+            - name: OLLAMA_EMBEDDING_MODEL
+              value: nomic-embed-text
